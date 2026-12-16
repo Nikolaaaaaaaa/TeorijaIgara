@@ -22,6 +22,9 @@ const MIN_AI_TURN_MS = 700;
 // svim delovima ovog ekrana, pa ih čuva njihov zajednički "roditelj".
 // Stanje "status" može biti 'playing' (igra traje), 'won' (igrač je pobedio),
 // 'lost' (AI je pobedio) ili 'draw' (nerešeno).
+// ZAŠTO su ocene i paneli AI-ja uvek nacrtani, i kada je Analitika isključena:
+// prekidač ih samo sakriva preko CSS klase. Zato ništa drugo na ekranu ne menja
+// mesto, panel za poređenje pamti svoj rezultat, a partija teče bez prekida.
 export default function GameScreen(props) {
   // useState(createEmptyBoard): React poziva funkciju samo pri prvom crtanju.
   const [board, setBoard] = useState(createEmptyBoard);
@@ -171,6 +174,8 @@ export default function GameScreen(props) {
         score={props.score}
         soundOn={props.soundOn}
         onToggleSound={props.onToggleSound}
+        showAnalytics={props.showAnalytics}
+        onToggleAnalytics={props.onToggleAnalytics}
         onShowRules={props.onShowRules}
         onBackToMenu={props.onBackToMenu}
       />
@@ -185,7 +190,7 @@ export default function GameScreen(props) {
             onRetry={retryAiMove}
             onNewGame={startNewGame}
           />
-          <ColumnScores stats={aiStats} scoredBoard={lastAiBoard} />
+          <ColumnScores stats={aiStats} scoredBoard={lastAiBoard} visible={props.showAnalytics} />
           <Board
             board={board}
             winningCells={winningCells}
@@ -210,8 +215,12 @@ export default function GameScreen(props) {
             <p className="panel-note">Promene nivoa i prvog igrača važe od nove igre.</p>
           </section>
 
-          <AiPanel stats={aiStats} difficulty={gameDifficulty} />
-          <ComparePanel board={lastAiBoard} />
+          {/* Paneli sa statistikom AI-ja. Stoje ispod panela "Nova igra", pa kada
+              ih prekidač sakrije, ništa iznad njih se ne pomera. */}
+          <div className={props.showAnalytics ? 'analytics-panels' : 'analytics-panels analytics-panels-hidden'}>
+            <AiPanel stats={aiStats} difficulty={gameDifficulty} />
+            <ComparePanel board={lastAiBoard} />
+          </div>
         </aside>
       </main>
 

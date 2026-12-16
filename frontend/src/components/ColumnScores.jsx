@@ -7,7 +7,10 @@ import { formatScore } from '../format.js';
 // pa je njihov broj gornja granica (prava ocena je manja ili jednaka).
 // scoredBoard je tabla na kojoj je AI birao potez: kolone koje su tada bile
 // pune nisu ocenjivane, pa iznad njih nema broja.
-export default function ColumnScores({ stats, scoredBoard }) {
+// visible kaže da li je prekidač Analitika uključen. Kada nije, red je nevidljiv,
+// ali ostaje na svom mestu (vidi .column-scores-hidden u styles.css).
+// ZAŠTO se red ne briše: stoji iznad table, pa bi tabla bez njega skočila nagore.
+export default function ColumnScores({ stats, scoredBoard, visible }) {
   const cells = [];
   for (let column = 0; column < COLUMNS; column++) {
     const best = stats !== null && column === stats.bestColumn;
@@ -19,7 +22,10 @@ export default function ColumnScores({ stats, scoredBoard }) {
   }
 
   return (
-    <div className="column-scores" aria-label="Ocene AI-ja za svaku kolonu">
+    <div
+      className={visible ? 'column-scores' : 'column-scores column-scores-hidden'}
+      aria-label="Ocene AI-ja za svaku kolonu"
+    >
       {cells}
     </div>
   );

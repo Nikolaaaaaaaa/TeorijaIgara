@@ -257,10 +257,11 @@ sekundi“ i sama ponavlja zahtev.
 - **Probudi server unapred:** 2–3 minuta pre prezentacije otvori https://connect-four-elfak.vercel.app. Početni meni sam proverava server, a kada pod dugmetom piše „Server je spreman“, igra odmah odgovara.
 - **Rezerva bez interneta:** pokreni projekat lokalno (dva terminala iz odeljka [Pokretanje lokalno](#pokretanje-lokalno)) i otvori http://localhost:5173.
 - **Dobar tok demonstracije:**
-  1. Igraj nekoliko poteza na nivou **Teško** i pokaži panel „Kako AI razmišlja“: dubinu, broj čvorova i grafikon čvorova po dubini.
-  2. Pokaži ocene iznad kolona: tačna je samo zelena, a ostale su gornje granice „≤“.
-  3. Klikni **Uporedi Minimax i Alfa-beta** na dubini 6: isti potez, oko 99% manje čvorova.
-  4. Promeni nivo na **Lako** i pokaži da AI greši, jer gleda samo 2 poteza unapred.
+  1. Uključi prekidač **Analitika** u gornjem desnom uglu ekrana igre (na telefonu je ispod dugmeta Meni). Podrazumevano je isključen, pa igra izgleda kao obična igra. Kada se uključi, pojave se ocene iznad kolona i paneli sa statistikom, a tabla ostaje na mestu. Može da se uključi i usred partije: odmah se vidi statistika poslednjeg poteza AI-ja. Posle osvežavanja stranice prekidač je opet isključen.
+  2. Igraj nekoliko poteza na nivou **Teško** i pokaži panel „Kako AI razmišlja“: dubinu, broj čvorova i grafikon čvorova po dubini.
+  3. Pokaži ocene iznad kolona: tačna je samo zelena, a ostale su gornje granice „≤“.
+  4. Klikni **Uporedi Minimax i Alfa-beta** na dubini 6: isti potez, oko 99% manje čvorova.
+  5. Promeni nivo na **Lako** i pokaži da AI greši, jer gleda samo 2 poteza unapred.
 - **Zvuk:** isključuje se dugmetom sa zvučnikom.
 
 ---
@@ -273,6 +274,7 @@ sekundi“ i sama ponavlja zahtev.
 | Bodovi heuristike | konstante u [backend/Heuristic.cs](backend/Heuristic.cs) |
 | Najveća dubina za poređenje | `MaxCompareDepth` u [backend/ApiValidation.cs](backend/ApiValidation.cs) i `MAX_COMPARE_DEPTH` u [frontend/src/components/ComparePanel.jsx](frontend/src/components/ComparePanel.jsx) |
 | Opisi nivoa u interfejsu | [frontend/src/difficulties.js](frontend/src/difficulties.js) |
+| Prekidač **Analitika** | izgled u [frontend/src/components/AnalyticsToggle.jsx](frontend/src/components/AnalyticsToggle.jsx); stanje i podrazumevana vrednost (`useState(false)`) u [frontend/src/App.jsx](frontend/src/App.jsx); šta se sakriva u [frontend/src/components/GameScreen.jsx](frontend/src/components/GameScreen.jsx); kako se sakriva u [frontend/src/styles.css](frontend/src/styles.css): `.column-scores-hidden` (`visibility: hidden`, pa red sa ocenama zadržava mesto i tabla ne skače) i `.analytics-panels-hidden` (`display: none`) |
 | Boje i izgled | promenljive na vrhu [frontend/src/styles.css](frontend/src/styles.css) |
 
 ---

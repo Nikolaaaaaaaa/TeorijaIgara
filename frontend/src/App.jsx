@@ -9,12 +9,16 @@ import { prepareSound } from './sounds.js';
 // ZAŠTO je to stanje ovde: početni meni i ekran igre koriste ista podešavanja,
 // a rezultat sesije mora da ostane i kada se igrač vrati u meni.
 // ZAŠTO bez rutera: dva ekrana su samo dve vrednosti jedne promenljive (screen).
-// Rezultat se ne čuva nigde, pa se poništava kada se stranica osveži.
+// Rezultat se ne čuva nigde, pa se poništava kada se stranica osveži. Isto važi
+// i za prekidač Analitika: posle osvežavanja je opet isključen.
 export default function App() {
   const [screen, setScreen] = useState('menu');
   const [difficulty, setDifficulty] = useState('medium');
   const [firstPlayer, setFirstPlayer] = useState(PLAYER);
   const [soundOn, setSoundOn] = useState(true);
+  // Prekidač Analitika: da li se na ekranu igre vide ocene iznad kolona i paneli
+  // sa statistikom AI-ja. Podrazumevano je isključen, pa igrač vidi običnu igru.
+  const [showAnalytics, setShowAnalytics] = useState(false);
   const [score, setScore] = useState({ player: 0, ai: 0, draws: 0 });
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -35,6 +39,13 @@ export default function App() {
       prepareSound();
     }
     setSoundOn(!soundOn);
+  }
+
+  // Uključuje ili isključuje analitiku na ekranu igre.
+  // ZAŠTO je ovo stanje ovde, a ne u GameScreen: GameScreen se briše kada igrač
+  // ode u meni, pa bi se prekidač posle svakog povratka iz menija sam isključio.
+  function toggleAnalytics() {
+    setShowAnalytics(!showAnalytics);
   }
 
   function openRules() {
@@ -81,6 +92,8 @@ export default function App() {
           onGameEnd={handleGameEnd}
           soundOn={soundOn}
           onToggleSound={toggleSound}
+          showAnalytics={showAnalytics}
+          onToggleAnalytics={toggleAnalytics}
           onShowRules={openRules}
           onBackToMenu={showMenu}
         />

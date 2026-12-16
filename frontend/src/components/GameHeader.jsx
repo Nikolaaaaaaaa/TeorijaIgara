@@ -1,6 +1,11 @@
 import SoundToggle from './SoundToggle.jsx';
+import AnalyticsToggle from './AnalyticsToggle.jsx';
 
-// Zaglavlje ekrana igre: naslov, rezultat sesije i dugmad Pravila, zvuk i Meni.
+// Zaglavlje ekrana igre: naslov, rezultat sesije, dugmad Pravila, zvuk i Meni
+// i prekidač Analitika.
+// ZAŠTO je prekidač ovde: zaglavlje je na vrhu stranice, pa kada ga igrač klikne,
+// stranica nije skrolovana nadole. Zato skraćivanje stranice pri isključivanju
+// ne pomera ono što je na ekranu.
 export default function GameHeader(props) {
   return (
     <header className="game-header">
@@ -14,6 +19,7 @@ export default function GameHeader(props) {
         <button type="button" className="button button-light" onClick={props.onBackToMenu}>
           Meni
         </button>
+        <AnalyticsToggle showAnalytics={props.showAnalytics} onToggle={props.onToggleAnalytics} />
       </div>
     </header>
   );
