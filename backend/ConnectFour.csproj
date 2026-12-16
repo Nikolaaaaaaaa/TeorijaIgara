@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ConnectFour</RootNamespace>
+
+    <!-- Uobičajene "using" naredbe (System, ASP.NET...) dodaju se automatski. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Isključeno: inače bi kod morao da koristi oznake "string?",
+         koje bi trebalo dodatno objašnjavati. Prazne vrednosti proveravamo ručno. -->
+    <Nullable>disable</Nullable>
+
+    <!-- .NET inače kod prvo prevede brzo i neoptimizovano, a optimizuje ga tek
+         kasnije. Isključujemo to da bi merenje vremena u poređenju Minimax i
+         alfa-beta bilo pošteno već od prvog poziva. -->
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+
+</Project>

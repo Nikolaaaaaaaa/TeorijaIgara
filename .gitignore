@@ -1,0 +1,19 @@
+# Fajlovi koje Git ne čuva u repozitorijumu.
+# ZAŠTO: sve ovo se pravi automatski (prevođenjem ili instalacijom paketa),
+# zauzima mnogo prostora i razlikuje se od računara do računara.
+
+# .NET: rezultat prevođenja backenda
+bin/
+obj/
+
+# Node: instalirani paketi i gotov sajt frontenda
+node_modules/
+dist/
+
+# Lokalne promenljive okruženja (mogu sadržati podatke koji ne treba da se dele)
+.env.local
+.env.*.local
+
+# Visual Studio i lična podešavanja
+.vs/
+*.user

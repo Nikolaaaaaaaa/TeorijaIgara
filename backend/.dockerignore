@@ -1,0 +1,7 @@
+# Fajlovi koje Docker NE kopira u sliku.
+# ZAŠTO: bin i obj su rezultat prevođenja na Windowsu. Kada bi se kopirali, mogli
+# bi da zbune prevođenje unutar Linux slike, a i nepotrebno povećavaju posao.
+bin/
+obj/
+Dockerfile
+.dockerignore

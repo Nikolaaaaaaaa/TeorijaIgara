@@ -1,0 +1,1027 @@
+/* =====================================================================
+   Izgled igre "Četiri u nizu", u stilu sjajne 3D plastike.
+   ZAŠTO je sve u jednom fajlu: ceo izgled se nalazi na jednom mestu.
+   ZAŠTO 3D izgled bez slika: senke (box-shadow) i prelivi (gradient)
+   glume svetlo i dubinu, pa sve radi čistim CSS-om i brzo se učitava.
+   ===================================================================== */
+
+/* ---------- Zajedničke vrednosti ----------
+   ZAŠTO promenljive: boje i veličine se menjaju na jednom mestu.
+   --cell je prečnik jednog polja table, a --gap razmak između polja.
+   clamp(najmanje, poželjno, najviše) prilagođava tablu širini ekrana. */
+:root {
+  --cell: clamp(38px, 9vw, 70px);
+  --gap: clamp(5px, 1.2vw, 10px);
+
+  --blue-light: #60a5fa;
+  --blue: #2563eb;
+  --blue-dark: #1e40af;
+  --blue-deep: #1e3a8a;
+  --text: #1e293b;
+  --muted: #64748b;
+  --green: #16a34a;
+  --green-dark: #15803d;
+
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 0%, #fef3c7 0, transparent 38%),
+    radial-gradient(circle at 100% 25%, #fecdd3 0, transparent 32%),
+    linear-gradient(160deg, #dbeafe 0%, #c7d2fe 60%, #ddd6fe 100%);
+}
+
+/* ---------- Naslovi sa 3D slovima ----------
+   Više senki pomerenih po 1 px nadole izgleda kao debljina slova. */
+.menu-title,
+.game-title {
+  margin: 0;
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 900;
+  color: var(--blue-light);
+  text-shadow:
+    0 1px 0 #3b82f6,
+    0 2px 0 var(--blue),
+    0 3px 0 #1d4ed8,
+    0 4px 0 var(--blue-dark),
+    0 5px 0 var(--blue-deep),
+    0 9px 12px rgba(30, 41, 59, 0.3);
+}
+
+/* ---------- Dugmad ----------
+   Donja senka (0 4px 0) je "debljina" plastičnog dugmeta. Kada se pritisne,
+   dugme se spusti za 3 px, a senka se skrati, pa izgleda kao da je utonulo.
+   --edge je boja te donje ivice i menja se za svaku vrstu dugmeta. */
+.button {
+  --edge: var(--blue-dark);
+  appearance: none;
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 14px;
+  cursor: pointer;
+  background: linear-gradient(180deg, var(--blue-light), var(--blue));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 4px 0 var(--edge),
+    0 8px 14px rgba(30, 64, 175, 0.25);
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    filter 0.15s;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 var(--edge),
+    0 3px 6px rgba(30, 64, 175, 0.25);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button-play {
+  --edge: #9f1239;
+  background: linear-gradient(180deg, #fb7185, #e11d48);
+}
+
+.button-light {
+  --edge: #a5b4fc;
+  color: var(--text);
+  background: linear-gradient(180deg, #ffffff, #e0e7ff);
+}
+
+.button-small {
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+.button-wide {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.button-icon {
+  padding: 8px 12px;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+/* ---------- Početni meni ---------- */
+.menu-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.menu-card {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 32px 28px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 3px 0 #fff,
+    0 10px 0 #a5b4fc,
+    0 24px 40px rgba(30, 41, 59, 0.2);
+}
+
+.menu-logo {
+  align-self: center;
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.35),
+    0 6px 0 var(--blue-deep);
+}
+
+.menu-title {
+  font-size: clamp(2.2rem, 8vw, 3.2rem);
+}
+
+.menu-subtitle {
+  margin: -6px 0 0;
+  color: var(--muted);
+}
+
+.menu-card .button-play {
+  font-size: 1.4rem;
+  padding: 14px;
+}
+
+.menu-links {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.server-status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.server-status::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.server-status-ready {
+  color: var(--green-dark);
+}
+
+.server-status-ready::before {
+  background: #22c55e;
+}
+
+.server-status-waking {
+  color: #b45309;
+}
+
+.server-status-waking::before {
+  background: #f59e0b;
+  animation: blink 1s infinite;
+}
+
+.server-status-error {
+  color: #b91c1c;
+}
+
+.server-status-error::before {
+  background: #ef4444;
+}
+
+/* ---------- Podešavanja (nivo i prvi igrač) ---------- */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.settings-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.choices {
+  display: flex;
+  gap: 8px;
+}
+
+.choice {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  appearance: none;
+  border: 0;
+  font: inherit;
+  padding: 8px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: var(--text);
+  background: #eef2ff;
+  box-shadow:
+    inset 0 2px 0 #fff,
+    0 3px 0 #c7d2fe;
+  transition: transform 0.08s;
+}
+
+.choice:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #c7d2fe;
+}
+
+.choice-selected {
+  color: #fff;
+  background: linear-gradient(180deg, var(--blue-light), var(--blue));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 3px 0 var(--blue-dark);
+}
+
+.choice-label {
+  font-weight: 800;
+}
+
+.choice-detail {
+  font-size: 0.72rem;
+  text-align: center;
+  opacity: 0.85;
+}
+
+/* ---------- Ekran igre: raspored ----------
+   Na računaru je tabla levo, a paneli desno. Na užem ekranu (telefon)
+   sve ide u jednu kolonu: prvo tabla, pa paneli ispod nje. */
+.game-screen {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+.game-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.game-title {
+  font-size: 1.9rem;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: auto minmax(300px, 380px);
+  justify-content: center;
+  align-items: start;
+  gap: 32px;
+}
+
+.side-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (max-width: 960px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .side-panels {
+    width: 100%;
+    max-width: 560px;
+  }
+}
+
+/* ---------- Rezultat sesije ---------- */
+.scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  font-weight: 800;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow:
+    0 4px 0 #c7d2fe,
+    0 8px 16px rgba(30, 41, 59, 0.12);
+}
+
+.score-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.score-numbers {
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-draws {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Mali žeton u tekstu (rezultat i poruke). */
+.mini-piece {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -2px 2px rgba(0, 0, 0, 0.3),
+    inset 0 2px 2px rgba(255, 255, 255, 0.5);
+}
+
+.mini-piece-player {
+  background: radial-gradient(circle at 35% 30%, #ff9b9b, #ef233c 55%, #a3122a);
+}
+
+.mini-piece-ai {
+  background: radial-gradient(circle at 35% 30%, #fff6b0, #ffd60a 55%, #c99400);
+}
+
+/* ---------- Poruka iznad table ---------- */
+.board-area {
+  display: flex;
+  flex-direction: column;
+  width: calc(7 * var(--cell) + 8 * var(--gap));
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 64px;
+  margin-bottom: 14px;
+  padding: 10px 16px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(30, 64, 175, 0.15);
+}
+
+.status-waking {
+  color: #b45309;
+}
+
+.status-error {
+  color: #b91c1c;
+  font-size: 0.95rem;
+}
+
+/* Tri tačke koje trepću jedna za drugom dok AI razmišlja. */
+.thinking-dots span {
+  animation: blink 1.2s infinite;
+}
+
+.thinking-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.thinking-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Kraj partije: velika poruka koja "iskoči" (animacija result-pop). */
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 64px;
+  margin-bottom: 14px;
+  padding: 10px 18px;
+  color: #fff;
+  border-radius: 18px;
+  animation: result-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.result-won {
+  background: linear-gradient(180deg, #4ade80, var(--green));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 5px 0 var(--green-dark);
+}
+
+.result-lost {
+  background: linear-gradient(180deg, #fb7185, #e11d48);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 5px 0 #9f1239;
+}
+
+.result-draw {
+  background: linear-gradient(180deg, #94a3b8, #64748b);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 5px 0 #475569;
+}
+
+.result-title {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.result-detail {
+  display: block;
+  font-weight: 600;
+}
+
+.result .button-play {
+  --edge: #881337;
+}
+
+/* ---------- Ocene iznad kolona ---------- */
+.column-scores {
+  display: flex;
+  gap: var(--gap);
+  min-height: 26px;
+  margin-bottom: 10px;
+  padding: 0 var(--gap);
+}
+
+.column-score {
+  flex: none;
+  width: var(--cell);
+  padding: 3px 0;
+  font-size: clamp(0.6rem, 1.5vw, 0.8rem);
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--muted);
+  border-radius: 999px;
+}
+
+.column-score-best {
+  color: #fff;
+  background: linear-gradient(180deg, #4ade80, var(--green));
+  box-shadow: 0 2px 0 var(--green-dark);
+}
+
+/* ---------- Tabla ----------
+   Plava plastična tabla: svetla gornja ivica (inset odozgo), tamna donja
+   ivica (inset odozdo) i debljina table (0 12px 0) daju utisak 3D predmeta. */
+.board {
+  display: flex;
+  gap: var(--gap);
+  padding: var(--gap);
+  border-radius: calc(var(--gap) * 2.4);
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 55%, var(--blue-dark) 100%);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -6px 0 rgba(0, 0, 0, 0.22),
+    0 12px 0 var(--blue-deep),
+    0 24px 32px rgba(15, 23, 42, 0.35);
+}
+
+/* Kolona je dugme, pa joj uklanjamo izgled običnog dugmeta. */
+.board-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  appearance: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  background: transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.board-column:disabled {
+  cursor: default;
+}
+
+/* Kolona preko koje je miš posvetli, da se vidi gde će žeton pasti. */
+.board-column:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.board-column:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Rupa u tabli: tamna, sa unutrašnjom senkom, kao udubljenje. */
+.cell {
+  position: relative;
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #0e2a6b 0%, #0a1f52 60%, #071740 100%);
+  box-shadow:
+    inset 0 5px 8px rgba(0, 0, 0, 0.6),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.15),
+    0 2px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Pobednička četvorka pulsira i svetli. */
+.cell-winning {
+  z-index: 2;
+  animation: win-pulse 0.8s ease-in-out infinite alternate;
+}
+
+/* Kada AI pobedi, tabla se zatrese (posle pola sekunde, kada žeton padne). */
+.board-lost {
+  animation: board-shake 0.6s 0.5s;
+}
+
+/* ---------- Žetoni ----------
+   Sjajni plastični žeton se pravi iz tri sloja:
+   1) sam žeton: kružni preliv od svetle do tamne boje (radial-gradient),
+   2) ::before: unutrašnji prsten, kao na pravom žetonu,
+   3) ::after: beli odsjaj svetla u gornjem levom delu. */
+.piece {
+  position: absolute;
+  inset: 4%;
+  display: block;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -4px 6px rgba(0, 0, 0, 0.35),
+    inset 0 3px 4px rgba(255, 255, 255, 0.4),
+    0 3px 4px rgba(0, 0, 0, 0.45);
+}
+
+.piece::before {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.piece::after {
+  content: '';
+  position: absolute;
+  top: 9%;
+  left: 20%;
+  width: 42%;
+  height: 26%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+  transform: rotate(-20deg);
+}
+
+.piece-player {
+  background: radial-gradient(circle at 35% 30%, #ff9b9b 0%, #ef233c 38%, #b5172b 75%, #8d0f20 100%);
+}
+
+.piece-ai {
+  background: radial-gradient(circle at 35% 30%, #fff6b0 0%, #ffd60a 38%, #e0a800 75%, #b88600 100%);
+}
+
+/* Animacija pada. --row je red u koji žeton pada (0 je vrh), a postavlja ga Board.jsx.
+   Žeton počinje iznad table: (red + 1) polja više nego što mu je mesto.
+   ZAŠTO 0.5 s: zvuk udarca (sounds.js) kasni 0.32 s, koliko i dodir sa dnom (65%). */
+.piece-dropping {
+  --drop-distance: calc(-1 * (var(--row) + 1) * (var(--cell) + var(--gap)) - var(--gap));
+  z-index: 3;
+  animation: piece-drop 0.5s;
+}
+
+/* Žeton u logou menija ne pada, nego stoji u redu i lagano poskakuje. */
+.piece-static {
+  position: relative;
+  inset: auto;
+  width: 46px;
+  height: 46px;
+  animation: logo-bounce 2.4s ease-in-out infinite;
+}
+
+.piece-static:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.piece-static:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.piece-static:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+/* ---------- Paneli sa desne strane ---------- */
+.panel {
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.93);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 2px 0 #fff,
+    0 6px 0 #c7d2fe,
+    0 14px 26px rgba(30, 41, 59, 0.14);
+}
+
+.panel-title {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--blue-dark);
+}
+
+.panel-subtitle {
+  margin: 16px 0 8px;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panel-note {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.panel-empty {
+  margin: 6px 0 0;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.panel-error {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.legend-best {
+  padding: 0 6px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--green);
+  border-radius: 999px;
+}
+
+/* Statistika: naziv levo, vrednost desno. */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+}
+
+.stats dt {
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grafikon čvorova po dubini: broj dubine, traka i broj čvorova. */
+.depth-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.depth-row {
+  display: grid;
+  grid-template-columns: 22px 1fr 76px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.depth-label {
+  font-weight: 700;
+  text-align: right;
+  color: var(--muted);
+}
+
+.depth-track {
+  height: 10px;
+  overflow: hidden;
+  background: #eef2ff;
+  border-radius: 999px;
+}
+
+.depth-bar {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue-light), var(--blue));
+}
+
+.depth-value {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Poređenje Minimax i alfa-beta. */
+.compare-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.compare-depth {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.compare-depth select {
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 2px solid #c7d2fe;
+  border-radius: 10px;
+}
+
+.compare-table {
+  width: 100%;
+  margin-top: 14px;
+  font-size: 0.88rem;
+  border-collapse: collapse;
+}
+
+.compare-table th {
+  padding: 6px;
+  font-size: 0.72rem;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 2px solid #e0e7ff;
+}
+
+.compare-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid #eef2ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-table th:not(:first-child),
+.compare-table td:not(:first-child) {
+  text-align: right;
+}
+
+.savings-row td {
+  font-weight: 900;
+  color: var(--green-dark);
+  border-bottom: 0;
+}
+
+.compare-verdict {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+
+.compare-verdict-different {
+  color: #b91c1c;
+}
+
+/* ---------- Prozor sa pravilima ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+  animation: fade-in 0.2s;
+}
+
+.modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow: auto;
+  padding: 24px 26px;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow:
+    0 10px 0 #a5b4fc,
+    0 30px 50px rgba(0, 0, 0, 0.3);
+  animation: result-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-title {
+  margin-top: 0;
+  font-weight: 900;
+  color: var(--blue-dark);
+}
+
+.rules-list {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.55;
+}
+
+.rules-list li {
+  margin-bottom: 6px;
+}
+
+/* ---------- Konfete ----------
+   Sloj preko celog ekrana koji ne prima klikove (pointer-events: none). Svaka
+   konfeta dobija mesto, boju, veličinu, kašnjenje i trajanje iz Confetti.jsx. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -24px;
+  display: block;
+  border-radius: 2px;
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+/* ---------- Animacije ---------- */
+
+/* Pad žetona: ubrzava kao pod uticajem gravitacije, udari u dno,
+   malo odskoči i smiri se. */
+@keyframes piece-drop {
+  0% {
+    transform: translateY(var(--drop-distance));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  65% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  80% {
+    transform: translateY(-12%);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes win-pulse {
+  from {
+    transform: scale(1);
+    box-shadow:
+      inset 0 5px 8px rgba(0, 0, 0, 0.6),
+      0 0 0 0 rgba(255, 255, 255, 0);
+  }
+  to {
+    transform: scale(1.09);
+    box-shadow:
+      inset 0 5px 8px rgba(0, 0, 0, 0.6),
+      0 0 0 4px rgba(255, 255, 255, 0.95),
+      0 0 22px 8px rgba(255, 255, 255, 0.65);
+  }
+}
+
+@keyframes board-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-9px);
+  }
+  40%,
+  80% {
+    transform: translateX(9px);
+  }
+}
+
+@keyframes result-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes logo-bounce {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(18px, 27vh) rotate(180deg);
+  }
+  50% {
+    transform: translate(-14px, 54vh) rotate(380deg);
+  }
+  75% {
+    transform: translate(16px, 81vh) rotate(560deg);
+  }
+  100% {
+    transform: translate(0, 110vh) rotate(720deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
