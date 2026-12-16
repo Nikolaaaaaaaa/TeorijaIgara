@@ -548,16 +548,22 @@ body {
   background: transparent;
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.15s;
 }
 
 .board-column:disabled {
   cursor: default;
 }
 
-/* Kolona preko koje je miš posvetli, da se vidi gde će žeton pasti. */
-.board-column:not(:disabled):hover {
-  background: rgba(255, 255, 255, 0.18);
+/* Kolona preko koje je miš posvetli, da se vidi gde će žeton pasti.
+   ZAŠTO samo uz (hover: hover): to znači "uređaj sa mišem". Telefon nema miš,
+   pa posle tapa "zalepi" hover na tapnutu kolonu. Ona bi ostala posvetljena,
+   a browser bi je iznova crtao baš dok žeton pada, pa bi animacija seckala.
+   ZAŠTO bez postepenog prelaza (transition): prelaz pozadine browser ne može
+   da prepusti grafičkom čipu, pa bi kolonu crtao iznova u svakom kadru. */
+@media (hover: hover) {
+  .board-column:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
 }
 
 .board-column:focus-visible {
@@ -579,10 +585,26 @@ body {
     0 2px 0 rgba(255, 255, 255, 0.28);
 }
 
-/* Pobednička četvorka pulsira i svetli. */
+/* Pobednička četvorka pulsira (polje se uvećava) i svetli (sjaj oko polja).
+   ZAŠTO je sjaj poseban sloj (::after): senka sjaja se nikad ne menja, nego se
+   sloj samo pojavljuje i nestaje (opacity), a polje se uvećava (transform).
+   Samo te dve osobine browser prepušta grafičkom čipu, pa ne mora da crta
+   polja u svakom kadru. Ranije se animirala sama senka (box-shadow), što je
+   na kraju partije jako opterećivalo telefon. */
 .cell-winning {
   z-index: 2;
   animation: win-pulse 0.8s ease-in-out infinite alternate;
+}
+
+.cell-winning::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.95),
+    0 0 22px 8px rgba(255, 255, 255, 0.65);
+  animation: win-glow 0.8s ease-in-out infinite alternate;
 }
 
 /* Kada AI pobedi, tabla se zatrese (posle pola sekunde, kada žeton padne). */
@@ -939,16 +961,18 @@ body {
 @keyframes win-pulse {
   from {
     transform: scale(1);
-    box-shadow:
-      inset 0 5px 8px rgba(0, 0, 0, 0.6),
-      0 0 0 0 rgba(255, 255, 255, 0);
   }
   to {
     transform: scale(1.09);
-    box-shadow:
-      inset 0 5px 8px rgba(0, 0, 0, 0.6),
-      0 0 0 4px rgba(255, 255, 255, 0.95),
-      0 0 22px 8px rgba(255, 255, 255, 0.65);
+  }
+}
+
+@keyframes win-glow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

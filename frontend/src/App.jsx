@@ -3,6 +3,7 @@ import StartMenu from './components/StartMenu.jsx';
 import GameScreen from './components/GameScreen.jsx';
 import RulesModal from './components/RulesModal.jsx';
 import { PLAYER } from './gameLogic.js';
+import { prepareSound } from './sounds.js';
 
 // Glavna komponenta: čuva podešavanja i rezultat sesije i bira koji se ekran prikazuje.
 // ZAŠTO je to stanje ovde: početni meni i ekran igre koriste ista podešavanja,
@@ -27,7 +28,12 @@ export default function App() {
     });
   }
 
+  // Uključuje ili isključuje zvuk. Pri uključivanju odmah pravi audio sistem
+  // (vidi prepareSound u sounds.js), da prvi sledeći zvuk ne bi zakočio igru.
   function toggleSound() {
+    if (!soundOn) {
+      prepareSound();
+    }
     setSoundOn(!soundOn);
   }
 
@@ -39,7 +45,12 @@ export default function App() {
     setRulesOpen(false);
   }
 
+  // Prelazi na ekran igre. Ako je zvuk uključen, audio sistem se pravi već sada,
+  // na tap "Igraj", a ne usred prvog poteza.
   function showGame() {
+    if (soundOn) {
+      prepareSound();
+    }
     setScreen('game');
   }
 

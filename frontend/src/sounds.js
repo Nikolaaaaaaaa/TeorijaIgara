@@ -17,6 +17,17 @@ function getAudioContext() {
   return audioContext;
 }
 
+// Pravi audio sistem unapred, pre prvog zvuka.
+// ZAŠTO: pravljenje audio sistema traje. Kada se pravio tek pri prvom zvuku,
+// prvi tap na tablu je na telefonu zastajao baš kada žeton treba da krene.
+// Merenje sa procesorom usporenim kao na telefonu: prvi tap je trajao 145 ms
+// sa zvukom, a 21 ms bez zvuka.
+// Poziva se na tap "Igraj" ili pri uključivanju zvuka. Browser dozvoljava zvuk
+// tek posle dodira korisnika, a to su upravo takvi trenuci.
+export function prepareSound() {
+  getAudioContext();
+}
+
 // Pušta jedan ton.
 // frequency - visina tona u hercima (440 je ton A)
 // delay     - posle koliko sekundi ton počinje
