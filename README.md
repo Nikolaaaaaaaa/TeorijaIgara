@@ -8,6 +8,12 @@ produbljivanje** i **vremensko ograničenje** po potezu.
 - **Frontend (GUI):** React + Vite, običan JavaScript i CSS
 - **Objavljivanje:** backend na Renderu (Docker), frontend na Vercelu
 
+| Deo | Adresa |
+|---|---|
+| Igra (frontend na Vercelu) | https://connect-four-elfak.vercel.app |
+| Server (backend na Renderu) | https://connect-four-api.onrender.com (provera: [/api/health](https://connect-four-api.onrender.com/api/health)) |
+| Kod | https://github.com/Nikolaaaaaaaa/TeorijaIgara |
+
 ---
 
 ## Sadržaj
@@ -38,7 +44,7 @@ produbljivanje** i **vremensko ograničenje** po potezu.
 **Izmereno na običnom laptopu:**
 
 - Na praznoj tabli i dubini 8 minimax pregleda 6.634.027 čvorova (9,4 s), a alfa-beta 11.442 (11 ms). Ušteda je 99,8%.
-- Za 500 ms (nivo Teško) alfa-beta stigne do dubine 10.
+- Za 500 ms (nivo Teško) alfa-beta stigne do dubine 10. Na besplatnom Renderu, koji ima slabiji procesor, stigne do dubine 8.
 - U 98 partija dubina 5 (Srednje) pobedi dubinu 2 (Lako) u 67% slučajeva, a Teško pobedi oba nivoa u 21 od 24 partije.
 
 ---
@@ -141,6 +147,9 @@ odsecanja zna samo gornju granicu, pa ih frontend prikazuje sa „≤“.
 
 Redosled je važan: prvo backend, pa frontend, pa njihovo povezivanje.
 
+Projekat je već objavljen ovim redom (adrese su u tabeli na vrhu ovog fajla).
+Uputstvo ispod je za ponovno objavljivanje, na primer sa drugog naloga.
+
 ### 1. Kod na GitHub
 
 Ako Git na računaru još nema tvoje ime i email, podesi ih jednom. Email je javno
@@ -163,7 +172,7 @@ Zatim na https://github.com/new napravi **prazan** repozitorijum (bez README-a) 
 pokreni dve komande koje GitHub prikaže, na primer:
 
 ```powershell
-git remote add origin https://github.com/KORISNIK/connect-four.git
+git remote add origin https://github.com/Nikolaaaaaaaa/TeorijaIgara.git
 git push -u origin main
 ```
 
@@ -174,15 +183,22 @@ git push -u origin main
 
    | Polje | Vrednost |
    |---|---|
+   | Name | `connect-four-api` (od ovoga zavisi adresa) |
    | Language | **Docker** |
    | Branch | `main` |
+   | Region | **Frankfurt (EU Central)**, najbliže Srbiji |
    | Root Directory | `backend` |
    | Instance Type | **Free** |
    | Health Check Path (u delu Advanced) | `/api/health` |
 
-3. Klikni **Create Web Service** i sačekaj da se završi prva izgradnja (nekoliko minuta).
-4. Render dodeli adresu, na primer `https://connect-four-api.onrender.com`. Otvori
-   `https://…onrender.com/api/health` i proveri da piše `{"status":"ok"}`.
+3. Klikni **Deploy Web Service** i sačekaj da se završi prva izgradnja (3–6 minuta).
+   Na kraju loga piše „Your service is live“.
+4. Render dodeli adresu, kod nas `https://connect-four-api.onrender.com`. Otvori
+   https://connect-four-api.onrender.com/api/health i proveri da piše `{"status":"ok"}`.
+
+U logu pri pokretanju se pojavljuje upozorenje `Overriding HTTP_PORTS '8080' ...
+Binding to values defined by URLS instead`. To nije greška: server namerno sluša na
+portu koji zadaje Render.
 
 Render čita `backend/Dockerfile`. Port na kom server sluša Render javlja kroz
 promenljivu `PORT`, koju čita `Program.cs`.
@@ -197,9 +213,11 @@ promenljivu `PORT`, koju čita `Program.cs`.
    | Root Directory | `frontend` |
    | Framework Preset | **Vite** (prepozna se sam) |
    | Build Command / Output Directory | ostavi podrazumevano (`npm run build` / `dist`) |
-   | Environment Variables | `VITE_API_URL` = adresa sa Rendera, npr. `https://connect-four-api.onrender.com` |
+   | Environment Variables | `VITE_API_URL` = adresa sa Rendera, kod nas `https://connect-four-api.onrender.com` |
 
-3. Klikni **Deploy**. Vercel dodeli adresu, na primer `https://connect-four.vercel.app`.
+3. Klikni **Deploy**. Vercel dodeli adresu, kod nas `https://connect-four-elfak.vercel.app`.
+   Uzmi adresu iz dela **Domains** na kontrolnoj tabli projekta, a ne dugu privremenu
+   adresu sa nasumičnim slovima.
 
 Vrednost `VITE_API_URL` se ugrađuje u sajt pri izgradnji. Ako je kasnije promeniš,
 na Vercelu treba pokrenuti **Redeploy**.
@@ -210,9 +228,13 @@ Browser dozvoljava sajtu sa Vercela da šalje zahteve serveru na Renderu samo ak
 server to izričito dozvoli. Zato:
 
 1. Na Renderu otvori servis → **Environment** → **Add Environment Variable**.
-2. Dodaj `FRONTEND_URL` = adresa sa Vercela, npr. `https://connect-four.vercel.app`
-   (bez putanje na kraju).
-3. Sačuvaj. Render sam ponovo pokreće server.
+2. Dodaj `FRONTEND_URL` = adresa sa Vercela, kod nas `https://connect-four-elfak.vercel.app`
+   (bez `/` na kraju).
+3. Sačuvaj sa **Save and deploy** (ne **Save only**), da bi se server ponovo pokrenuo
+   i pročitao novu promenljivu.
+
+Dok ovaj korak nije urađen, igra na Vercelu piše „Server se budi…“, pa „Server ne
+odgovara“: server radi, ali browser blokira zahteve jer ih server nije dozvolio.
 
 Otvori adresu sa Vercela i odigraj potez. Ako AI odgovori, sve je povezano.
 
@@ -226,7 +248,7 @@ sekundi“ i sama ponavlja zahtev.
 
 ## Saveti za prezentaciju
 
-- **Probudi server unapred:** 2–3 minuta pre prezentacije otvori sajt na Vercelu. Početni meni sam proverava server, a kada pod dugmetom piše „Server je spreman“, igra odmah odgovara.
+- **Probudi server unapred:** 2–3 minuta pre prezentacije otvori https://connect-four-elfak.vercel.app. Početni meni sam proverava server, a kada pod dugmetom piše „Server je spreman“, igra odmah odgovara.
 - **Rezerva bez interneta:** pokreni projekat lokalno (dva terminala iz odeljka [Pokretanje lokalno](#pokretanje-lokalno)) i otvori http://localhost:5173.
 - **Dobar tok demonstracije:**
   1. Igraj nekoliko poteza na nivou **Teško** i pokaži panel „Kako AI razmišlja“: dubinu, broj čvorova i grafikon čvorova po dubini.
