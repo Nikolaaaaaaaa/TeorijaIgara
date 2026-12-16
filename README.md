@@ -79,6 +79,9 @@ produbljivanje** i **vremensko ograničenje** po potezu.
 Server ne pamti partije. Frontend pri svakom potezu šalje celu tablu, a server
 vraća potez AI-ja i statistiku pretrage.
 
+Animacije u frontendu menjaju samo `transform` i `opacity`, jer ih telefon crta
+glatko. Animirana senka i pozadina su na telefonu seckale, pa ih više nema.
+
 ---
 
 ## Pokretanje lokalno
@@ -205,7 +208,10 @@ promenljivu `PORT`, koju čita `Program.cs`.
 
 ### 3. Frontend na Vercelu
 
-1. Na https://vercel.com izaberi **Add New… → Project** i uvezi isti repozitorijum.
+1. Na https://vercel.com izaberi **Add New… → Project** i uvezi isti repozitorijum:
+   izaberi ga sa liste u delu **Import Git Repository**. Ne lepi njegovu adresu u
+   **Import Third-Party Git Repository**. Tada Vercel na tvom nalogu napravi kopiju
+   repozitorijuma i sajt gradi iz kopije, pa tvoj push na GitHub ne stiže do sajta.
 2. Popuni podešavanja:
 
    | Polje | Vrednost |
@@ -277,6 +283,7 @@ sekundi“ i sama ponavlja zahtev.
 |---|---|
 | Igra na Vercelu stalno piše „Server ne odgovara“ | `VITE_API_URL` nije postavljen ili je pogrešan. Popravi ga na Vercelu i pokreni **Redeploy**. |
 | U konzoli browsera piše „blocked by CORS policy“ | `FRONTEND_URL` na Renderu se ne poklapa tačno sa adresom sajta. Proveri `https://` i da nema `/` na kraju. Privremene (preview) adrese Vercela nisu dozvoljene, samo glavna. |
+| Posle pusha na GitHub sajt na Vercelu se ne menja | Vercel projekat je povezan sa drugim repozitorijumom, na primer sa kopijom. Na Vercelu otvori projekat → **Settings → Git**, poveži `TeorijaIgara` i pokreni **Redeploy**. |
 | Prvi potez traje dugo | Server na Renderu se budi, što traje do jednog minuta. |
 | Windows: `An Application Control policy has blocked this file` | Smart App Control blokira programe napravljene na računaru. Isključi ga u Windows bezbednost → Kontrola aplikacija i pregledača. |
 | PowerShell: `npm.ps1 cannot be loaded` | Pokreni jednom `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` ili koristi `npm.cmd` umesto `npm`. |
